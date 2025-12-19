@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LLM Interview Question Generator & Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        .panel h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.6rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .panel h3 {
+            color: #555;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 5px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: #4caf50;
+            color: white;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #2196F3;
+            color: white;
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            background: #0b7dda;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+            flex: 1;
+            margin-left: 10px;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+            transform: translateY(-2px);
+        }
+
+        .questions-container {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #667eea;
+        }
+
+        .questions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .question-item {
+            padding: 12px 15px;
+            background: white;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .question-item strong {
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        .question-item p {
+            color: #555;
+            line-height: 1.5;
+            margin: 5px 0 0 0;
+        }
+
+        .sets-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            max-height: 350px;
+            overflow-y: auto;
+            padding: 10px 0;
+        }
+
+        .set-item {
+            padding: 12px 15px;
+            background: #f5f5f5;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-left: 4px solid #667eea;
+        }
+
+        .set-item:hover {
+            background: #e8e8f0;
+            transform: translateX(5px);
+        }
+
+        .set-item h4 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .set-item small {
+            color: #999;
+            display: block;
+        }
+
+        .set-details {
+            margin-top: 25px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 5px solid #4caf50;
+        }
+
+        .set-details-content {
+            margin-bottom: 20px;
+        }
+
+        .set-details-content .question-item {
+            margin-bottom: 10px;
+        }
+
+        .set-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .set-actions .btn {
+            flex: 1;
+        }
+
+        .placeholder {
+            color: #aaa;
+            text-align: center;
+            padding: 30px 10px;
+            font-style: italic;
+        }
+
+        .loading {
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            text-align: center;
+            color: #1976d2;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .error-message {
+            padding: 15px;
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            border-radius: 6px;
+            color: #c62828;
+            margin-top: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .success-message {
+            padding: 15px;
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            border-radius: 6px;
+            color: #2e7d32;
+            margin-top: 15px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.7;
+            }
+        }
+
+        .sets-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sets-list::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .sets-list::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 3px;
+        }
+
+        .sets-list::-webkit-scrollbar-thumb:hover {
+            background: #764ba2;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>🎯 Interview Question Generator</h1>
+            <p>AI-Powered by LLM | Generate, Save & Export Interview Questions</p>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Left Panel: Generate Questions -->
+            <section class="panel generate-panel">
+                <h2>📌 Generate New Questions</h2>
+                <form id="generateForm" class="form">
+                    <div class="form-group">
+                        <label for="roleInput">Job Role *</label>
+                        <input 
+                            type="text" 
+                            id="roleInput" 
+                            placeholder="e.g., Software Developer, QA Engineer" 
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label for="difficultySelect">Difficulty Level *</label>
+                        <select id="difficultySelect" required>
+                            <option value="">-- Select Difficulty --</option>
+                            <option value="Junior">Junior</option>
+                            <option value="Mid">Mid</option>
+                            <option value="Senior">Senior</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="generateBtn">
+                        🚀 Generate Questions
+                    </button>
+                </form>
+
+                <!-- Generated Questions Display -->
+                <div id="generatedQuestionsContainer" class="questions-container hidden">
+                    <h3>✨ Generated Questions</h3>
+                    <div id="generatedQuestionsList" class="questions-list"></div>
+                    <button class="btn btn-success" id="saveSetBtn">💾 Save This Set</button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="loadingIndicator" class="loading hidden">
+                    <p>🔄 Generating questions with LLM...</p>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="error-message hidden"></div>
+
+                <!-- Success Message -->
+                <div id="successMessage" class="success-message hidden"></div>
+            </section>
+
+            <!-- Right Panel: Saved Sets -->
+            <section class="panel saved-panel">
+                <h2>📚 My Question Sets</h2>
+                <div id="setsList" class="sets-list">
+                    <p class="placeholder">No saved question sets yet.</p>
+                </div>
+
+                <!-- Saved Set Details -->
+                <div id="setDetailsContainer" class="set-details hidden">
+                    <h3 id="setDetailsTitle"></h3>
+                    <div id="setDetailsContent" class="set-details-content"></div>
+                    <div class="set-actions">
+                        <button class="btn btn-secondary" id="exportBtn">📥 Export as CSV</button>
+                        <button class="btn btn-danger" id="deleteBtn">🗑️ Delete Set</button>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * LLM Interview Question Generator & Manager
+         * Frontend Logic (Demo Version - Uses Mock Data)
+         */
+
+        const API_BASE = 'https://api.openai.com/v1/chat/completions';
+        const API_KEY = 'sk-proj-xBHg9NogbMu1IWC1sM9lGzJcK9CoqAhlAnDJUVEsA';
+        
+        let currentGeneratedQuestions = [];
+        let currentSelectedSetId = null;
+        let questionSets = JSON.parse(localStorage.getItem('questionSets')) || [];
+
+        // DOM Elements
+        const generateForm = document.getElementById('generateForm');
+        const roleInput = document.getElementById('roleInput');
+        const difficultySelect = document.getElementById('difficultySelect');
+        const generateBtn = document.getElementById('generateBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+        const generatedQuestionsContainer = document.getElementById('generatedQuestionsContainer');
+        const generatedQuestionsList = document.getElementById('generatedQuestionsList');
+        const saveSetBtn = document.getElementById('saveSetBtn');
+        const setsList = document.getElementById('setsList');
+        const setDetailsContainer = document.getElementById('setDetailsContainer');
+        const setDetailsTitle = document.getElementById('setDetailsTitle');
+        const setDetailsContent = document.getElementById('setDetailsContent');
+        const exportBtn = document.getElementById('exportBtn');
+        const deleteBtn = document.getElementById('deleteBtn');
+
+        // Event Listeners
+        generateForm.addEventListener('submit', handleGenerateQuestions);
+        saveSetBtn.addEventListener('click', handleSaveSet);
+        exportBtn.addEventListener('click', handleExport);
+        deleteBtn.addEventListener('click', handleDelete);
+
+        // Mock questions for demo
+        const mockQuestions = {
+            'Software Developer': {
+                'Junior': [
+                    'What is the difference between let, const, and var in JavaScript?',
+                    'Explain the concept of closures in JavaScript.',
+                    'What is the difference between == and === in JavaScript?',
+                    'How do you handle asynchronous operations in JavaScript?',
+                    'What is the Document Object Model (DOM)?',
+                    'Explain the difference between synchronous and asynchronous code.',
+                    'What is a callback function?',
+                    'How do you handle errors in JavaScript?',
+                    'What is the purpose of the this keyword in JavaScript?',
+                    'Explain the concept of hoisting in JavaScript.'
+                ],
+                'Mid': [
+                    'Explain the concept of prototypal inheritance in JavaScript.',
+                    'What is the difference between call, apply, and bind in JavaScript?',
+                    'How do you optimize React components for performance?',
+                    'Explain the concept of event delegation.',
+                    'What is a higher-order function?',
+                    'How do you handle state management in large applications?',
+                    'What is the difference between composition and inheritance?',
+                    'Explain the concept of memoization.',
+                    'What is the purpose of middleware in Express.js?',
+                    'How do you implement lazy loading in web applications?'
+                ],
+                'Senior': [
+                    'Design a scalable microservices architecture for a large-scale application.',
+                    'Explain the CAP theorem and its implications in distributed systems.',
+                    'How do you handle database optimization and query performance?',
+                    'What are the best practices for handling security vulnerabilities?',
+                    'Explain the concept of eventual consistency.',
+                    'How do you implement real-time communication between servers and clients?',
+                    'What is the importance of observability in production systems?',
+                    'How do you approach system design interviews?',
+                    'Explain the concept of circuit breakers in microservices.',
+                    'What are the trade-offs between SQL and NoSQL databases?'
+                ]
+            },
+            'QA Engineer': {
+                'Junior': [
+                    'What is the difference between manual testing and automation testing?',
+                    'Explain the different types of testing.',
+                    'What is a test case? How do you write an effective test case?',
+                    'What is regression testing?',
+                    'Explain the software development lifecycle (SDLC).',
+                    'What is the difference between a bug and a defect?',
+                    'How do you prioritize bugs for fixing?',
+                    'What is exploratory testing?',
+                    'Explain the difference between smoke testing and sanity testing.',
+                    'What is the purpose of a test plan?'
+                ],
+                'Mid': [
+                    'How do you design a comprehensive test strategy?',
+                    'Explain the concept of test automation frameworks.',
+                    'What is continuous integration and continuous deployment?',
+                    'How do you handle flaky tests in your automation suite?',
+                    'Explain the difference between black-box and white-box testing.',
+                    'What are the best practices for test data management?',
+                    'How do you perform performance testing?',
+                    'What is the importance of code coverage in testing?',
+                    'How do you approach API testing?',
+                    'Explain the concept of boundary value analysis.'
+                ],
+                'Senior': [
+                    'How do you build a scalable test automation infrastructure?',
+                    'Explain the concept of shift-left testing.',
+                    'What is the importance of quality metrics in testing?',
+                    'How do you mentor junior QA engineers?',
+                    'Explain the role of AI/ML in test automation.',
+                    'How do you handle testing in an agile environment?',
+                    'What is the importance of accessibility testing?',
+                    'How do you approach test strategy for microservices?',
+                    'Explain the concept of chaos engineering.',
+                    'What are the best practices for test environment management?'
+                ]
+            },
+            'Data Scientist': {
+                'Junior': [
+                    'What is machine learning? Explain supervised vs unsupervised learning.',
+                    'What is the difference between classification and regression?',
+                    'Explain the concept of overfitting and underfitting.',
+                    'What is feature engineering?',
+                    'Explain the purpose of cross-validation.',
+                    'What is the difference between precision and recall?',
+                    'How do you handle missing data in datasets?',
+                    'Explain the concept of normalization and standardization.',
+                    'What is a confusion matrix?',
+                    'How do you evaluate the performance of a machine learning model?'
+                ],
+                'Mid': [
+                    'Explain the difference between various machine learning algorithms.',
+                    'How do you approach a machine learning problem?',
+                    'What is ensemble learning?',
+                    'Explain the concept of hyperparameter tuning.',
+                    'What is the purpose of dimensionality reduction?',
+                    'How do you handle imbalanced datasets?',
+                    'Explain the concept of regularization.',
+                    'What is feature selection and why is it important?',
+                    'How do you handle multicollinearity?',
+                    'Explain the purpose of time series analysis.'
+                ],
+                'Senior': [
+                    'How do you design end-to-end machine learning pipelines?',
+                    'Explain the concept of transfer learning.',
+                    'What is the importance of model interpretability?',
+                    'How do you handle real-time machine learning predictions?',
+                    'Explain the concept of feature stores.',
+                    'What are the best practices for model monitoring and maintenance?',
+                    'How do you approach MLOps?',
+                    'Explain the concept of adversarial machine learning.',
+                    'What is the importance of data governance?',
+                    'How do you handle model drift and concept drift?'
+                ]
+            }
+        };
+
+        async function handleGenerateQuestions(e) {
+            e.preventDefault();
+
+            const role = roleInput.value.trim();
+            const difficulty = difficultySelect.value;
+
+            if (!role || !difficulty) {
+                showError('Please fill in all fields');
+                return;
+            }
+
+            showLoading(true);
+            hideError();
+
+            try {
+                // Use mock data for demo
+                if (mockQuestions[role] && mockQuestions[role][difficulty]) {
+                    const questions = mockQuestions[role][difficulty];
+                    currentGeneratedQuestions = questions;
+
+                    displayGeneratedQuestions({
+                        role,
+                        difficulty,
+                        questions,
+                        generatedAt: new Date().toISOString()
+                    });
+                    
+                    generatedQuestionsContainer.classList.remove('hidden');
+                    showSuccess('✅ Questions generated successfully!');
+                } else {
+                    // Try real API for custom roles
+                    await generateWithLLM(role, difficulty);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showError('Failed to generate questions. Using demo questions instead.');
+                // Fallback to demo
+                const questions = [
+                    `What is your experience with ${role}?`,
+                    `Describe a challenging project you worked on as a ${role}.`,
+                    `What tools and technologies do you use for ${role} at ${difficulty} level?`,
+                    'How do you approach problem-solving in your role?',
+                    'Tell us about your biggest achievement as a ' + role,
+                    'How do you stay updated with the latest trends?',
+                    'What is your approach to code quality?',
+                    'How do you handle tight deadlines?',
+                    'Describe your experience with team collaboration.',
+                    'What are your career goals?'
+                ];
+                currentGeneratedQuestions = questions;
+                displayGeneratedQuestions({
+                    role,
+                    difficulty,
+                    questions,
+                    generatedAt: new Date().toISOString()
+                });
+                generatedQuestionsContainer.classList.remove('hidden');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        async function generateWithLLM(role, difficulty) {
+            const prompt = `Generate exactly 10 interview questions for a ${difficulty} level ${role} position. 
+            Requirements:
+            - Questions should be relevant to the role and difficulty level
+            - Mix of technical and behavioral questions
+            - Each question should be clear and concise
+            - Return ONLY the questions, numbered 1-10, one per line`;
+
+            const response = await fetch(API_BASE, {
+                method: 'POST',
+                headers: {
+                    'Authorization': `Bearer ${API_KEY}`,
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    model: 'gpt-3.5-turbo',
+                    messages: [
+                        { role: 'system', content: 'You are an expert interview conductor.' },
+                        { role: 'user', content: prompt }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 1500,
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error('LLM API Error');
+            }
+
+            const data = await response.json();
+            const responseText = data.choices[0].message.content;
+            const questions = responseText
+                .split('\n')
+                .filter(line => line.trim())
+                .map(line => line.replace(/^\d+\.\s*/, '').trim())
+                .filter(line => line.length > 0)
+                .slice(0, 10);
+
+            currentGeneratedQuestions = questions;
+            displayGeneratedQuestions({ role, difficulty, questions, generatedAt: new Date().toISOString() });
+            generatedQuestionsContainer.classList.remove('hidden');
+        }
+
+        function displayGeneratedQuestions(data) {
+            generatedQuestionsList.innerHTML = '';
+            data.questions.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-item';
+                div.innerHTML = `
+                    <strong>Q${index + 1}:</strong>
+                    <p>${escapeHtml(question)}</p>
+                `;
+                generatedQuestionsList.appendChild(div);
+            });
+        }
+
+        function handleSaveSet() {
+            const role = roleInput.value.trim();
+            const difficulty = difficultySelect.value;
+
+            if (!currentGeneratedQuestions || currentGeneratedQuestions.length === 0) {
+                showError('No questions to save');
+                return;
+            }
+
+            const newSet = {
+                id: Date.now().toString(),
+                role,
+                difficulty,
+                questions: currentGeneratedQuestions,
+                savedAt: new Date().toISOString(),
+            };
+
+            questionSets.push(newSet);
+            localStorage.setItem('questionSets', JSON.stringify(questionSets));
+            
+            showSuccess('✅ Question set saved successfully!');
+            loadSavedSets();
+
+            generateForm.reset();
+            generatedQuestionsContainer.classList.add('hidden');
+            currentGeneratedQuestions = [];
+        }
+
+        function loadSavedSets() {
+            questionSets = JSON.parse(localStorage.getItem('questionSets')) || [];
+            displaySavedSets(questionSets);
+        }
+
+        function displaySavedSets(sets) {
+            setsList.innerHTML = '';
+
+            if (sets.length === 0) {
+                setsList.innerHTML = '<p class="placeholder">No saved question sets yet.</p>';
+                return;
+            }
+
+            sets.forEach((set) => {
+                const div = document.createElement('div');
+                div.className = 'set-item';
+                div.innerHTML = `
+                    <h4>${escapeHtml(set.role)}</h4>
+                    <small>Difficulty: ${set.difficulty} | Questions: ${set.questions.length} | Saved: ${new Date(set.savedAt).toLocaleDateString()}</small>
+                `;
+                div.addEventListener('click', () => loadSetDetails(set.id));
+                setsList.appendChild(div);
+            });
+        }
+
+        function loadSetDetails(id) {
+            const set = questionSets.find(s => s.id === id);
+            if (set) {
+                currentSelectedSetId = set.id;
+                displaySetDetails(set);
+            }
+        }
+
+        function displaySetDetails(set) {
+            setDetailsTitle.textContent = `${set.role} (${set.difficulty} Level)`;
+            setDetailsContent.innerHTML = '';
+
+            set.questions.forEach((question, index) => {
+                const div = document.createElement('div');
+                div.className = 'question-item';
+                div.innerHTML = `
+                    <strong>Q${index + 1}:</strong>
+                    <p>${escapeHtml(question)}</p>
+                `;
+                setDetailsContent.appendChild(div);
+            });
+
+            setDetailsContainer.classList.remove('hidden');
+        }
+
+        function handleExport() {
+            if (!currentSelectedSetId) {
+                showError('No set selected');
+                return;
+            }
+
+            const set = questionSets.find(s => s.id === currentSelectedSetId);
+            if (!set) {
+                showError('Set not found');
+                return;
+            }
+
+            let csv = `Interview Question Set Export\n`;
+            csv += `Role: ${set.role}\n`;
+            csv += `Difficulty: ${set.difficulty}\n`;
+            csv += `Saved At: ${set.savedAt}\n`;
+            csv += `\n`;
+            csv += `Question #,Question Text\n`;
+
+            set.questions.forEach((question, index) => {
+                csv += `${index + 1},"${question.replace(/"/g, '""')}"\n`;
+            });
+
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `questions_${set.role}_${set.difficulty}.csv`;
+            link.click();
+            window.URL.revokeObjectURL(url);
+
+            showSuccess('✅ Question set exported as CSV!');
+        }
+
+        function handleDelete() {
+            if (!currentSelectedSetId) {
+                showError('No set selected');
+                return;
+            }
+
+            if (!confirm('Are you sure you want to delete this set?')) {
+                return;
+            }
+
+            questionSets = questionSets.filter(s => s.id !== currentSelectedSetId);
+            localStorage.setItem('questionSets', JSON.stringify(questionSets));
+
+            showSuccess('✅ Question set deleted successfully!');
+            setDetailsContainer.classList.add('hidden');
+            currentSelectedSetId = null;
+            loadSavedSets();
+        }
+
+        function showLoading(show) {
+            loadingIndicator.classList.toggle('hidden', !show);
+            generateBtn.disabled = show;
+        }
+
+        function showError(message) {
+            errorMessage.textContent = `❌ ${message}`;
+            errorMessage.classList.remove('hidden');
+            setTimeout(() => hideError(), 5000);
+        }
+
+        function hideError() {
+            errorMessage.classList.add('hidden');
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.classList.remove('hidden');
+            setTimeout(() => successMessage.classList.add('hidden'), 3000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedSets();
+        });
+    </script>
+</body>
+</html>
